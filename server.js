@@ -56,7 +56,7 @@ function authenticateAdmin(req, res, next) {
   const b = Buffer.from(expected);
 
   if (a.length !== b.length ||
-      !require("node:crypto").timingSafeEqual(a, b)) {
+    !timingSafeEqual(a, b)) {
     return res.status(401).json({
       error: "Unauthorized."
     });
