@@ -44,6 +44,7 @@ let waLastError = null;
 let connectionPromise = null;
 let reconnectTimer = null;
 let saveQueue = Promise.resolve();
+let latestQr = null;
 
 const repliedToChats = new Set();
 
@@ -349,6 +350,7 @@ async function connectWhatsApp() {
     });
 
     waSocket = socket;
+    latestQr = null;
 
     waStatus = waAuthState.creds.registered
       ? "connecting"
@@ -367,7 +369,9 @@ async function connectWhatsApp() {
     });
 
     socket.ev.on("connection.update", async (update) => {
-      const { connection, lastDisconnect } = update;
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) latestQr = qr;
 
       if (connection === "open") {
         waStatus = "connected";
@@ -383,6 +387,7 @@ async function connectWhatsApp() {
       }
 
       if (connection === "close") {
+        latestQr = null;
         const statusCode = getDisconnectStatus(
           lastDisconnect?.error
         );
@@ -707,15 +712,46 @@ app.post(
 
       const socket = await connectWhatsApp();
 
-await new Promise(resolve => setTimeout(resolve, 5000));
-
 if (waSocket !== socket) {
   throw new Error("WhatsApp socket closed before pairing request.");
 }
 
-const code = await socket.requestPairingCode(
-  phoneNumber
-);
+const code = await new Promise((resolve, reject) => {
+  let timeout;
+  let requested = false;
+
+  const onUpdate = async ({ qr }) => {
+    if (!qr || requested) return;
+
+    requested = true;
+    socket.ev.off("connection.update", onUpdate);
+    clearTimeout(timeout);
+    latestQr = null;
+
+    try {
+      const pairingCode = await socket.requestPairingCode(
+        phoneNumber
+      );
+
+      resolve(pairingCode);
+    } catch (error) {
+      reject(error);
+    }
+  };
+
+  timeout = setTimeout(() => {
+    socket.ev.off("connection.update", onUpdate);
+    reject(
+      new Error("Timed out waiting for WhatsApp QR readiness.")
+    );
+  }, 45000);
+
+  socket.ev.on("connection.update", onUpdate);
+
+  if (latestQr) {
+    void onUpdate({ qr: latestQr });
+  }
+});
 
       await persistWhatsAppAuthState();
 
