@@ -1,7 +1,7 @@
 
 {
   "name": "coded-guardian",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Personal AI-powered social media security platform",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
+    "@whiskeysockets/baileys": "^6.7.18",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
