@@ -185,8 +185,9 @@ async function loadWhatsAppAuthState() {
   }
 
   const state = JSON.parse(
-    decryptSession(data.encrypted_value)
-  );
+  decryptSession(data.encrypted_value),
+  BufferJSON.reviver
+);
 
   if (!state.creds || !state.keys) {
     throw new Error("Stored WhatsApp session is incomplete.");
