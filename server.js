@@ -707,9 +707,15 @@ app.post(
 
       const socket = await connectWhatsApp();
 
-      const code = await socket.requestPairingCode(
-        phoneNumber
-      );
+await new Promise(resolve => setTimeout(resolve, 5000));
+
+if (waSocket !== socket) {
+  throw new Error("WhatsApp socket closed before pairing request.");
+}
+
+const code = await socket.requestPairingCode(
+  phoneNumber
+);
 
       await persistWhatsAppAuthState();
 
