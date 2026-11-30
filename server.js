@@ -17,7 +17,8 @@ import makeWASocket, {
   Browsers,
   BufferJSON,
   DisconnectReason,
-  initAuthCreds
+  initAuthCreds,
+  proto
 } from "@whiskeysockets/baileys";
 import "dotenv/config";
 
@@ -249,7 +250,13 @@ function createDatabaseAuthKeys() {
 
       for (const id of ids) {
         if (category[id] !== undefined) {
-          result[id] = category[id];
+          let value = category[id];
+
+          if (type === "app-state-sync-key" && value) {
+            value = proto.Message.AppStateSyncKeyData.fromObject(value);
+          }
+
+          result[id] = value;
         }
       }
 
