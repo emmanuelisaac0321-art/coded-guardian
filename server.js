@@ -348,7 +348,7 @@ async function connectWhatsApp() {
         creds: waAuthState.creds,
         keys: createDatabaseAuthKeys()
       },
-      browser: Browsers.ubuntu("CODED GUARDIAN"),
+      browser: Browsers.ubuntu("Chrome"),
       printQRInTerminal: false,
       syncFullHistory: false,
       markOnlineOnConnect: false,
